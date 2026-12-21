@@ -10,15 +10,15 @@ Code: [github.com/sebastianhanisch-net/shaping-anfangswert-demo](https://github.
 Wer einem lernenden Roboter einen **Tipp** gibt (eine Zahl je Feld, „je näher am Ziel, desto besser“), ändert nach der Theorie von Ng, Harada und Russell nie, welcher Weg am Ende der beste ist, sofern der Tipp als Potenzial-Zusatz F = γΦ(s′) − Φ(s) eingebaut wird und im Ziel 0 ist (die Behandlung des absorbierenden Ziels ist hier eine eigene Ergänzung, nicht aus den Quellen). Offen bleibt, **wie schnell** der Roboter dort ankommt. Die Demo zeigt zwei Dinge:
 
 1. **Der Tipp ist nichts anderes als der Anfangswert der Tabelle** (Wiewiora 2003). Mit denselben Würfen lernen zwei Roboter, A mit Zusatzbelohnung und B mit Φ als Anfangswert, in jedem Schritt Tabellen, die sich nur um Φ unterscheiden.
-2. Deshalb entscheiden **vor allem die Höhe und das Gefälle** des Tipps über die Lernzeit; die Form zählt auch (siehe „Minus der Weg“ unten). Der Tipp, den fast jeder zuerst wählt, „Minus der Abstand zum Ziel“, **bremst bei spärlicher Belohnung** (nur das Ziel zählt) und **beschleunigt bei dichter** (−1 je Schritt).
+2. Deshalb entscheiden **vor allem die Höhe und das Gefälle** des Tipps über die Lernzeit; die Form zählt auch (siehe „Minus der Weg“ unten). Der Tipp, den fast jeder zuerst wählt, „Minus der Abstand zum Ziel“, **bremst bei spärlicher Belohnung** (nur das Ziel zählt) und **beschleunigt bei dichter** (−1 je Schritt), gemessen im Raster 10 × 10 bei allen drei Rutsch-Raten; in den kleineren Rastern 8 × 8 und 6 × 6 erreicht er die Schwelle „bremst“ nicht bei jeder Rutsch-Rate (Abschnitt „Andere Raster“).
 
-Kurz: Bei spärlicher Belohnung, Raster 10 × 10, ohne Rutschen brauchte der Roboter ohne Tipp im Median 417,5 Episoden bis zur Zielgüte, mit „Minus der Abstand“ 1 075 (bei 15 von 100 Läufen nicht fertig innerhalb von 20 000 Episoden), mit dem wahren Wert V\* als Tipp 11. Bei dichter Belohnung brauchte derselbe Tipp 3 statt 70. Ein Tipp **im Wertebereich der Aufgabe mit Gefälle** (zum Beispiel 5 − 0,25 · Abstand) braucht 3.
+Kurz: Bei spärlicher Belohnung, Raster 10 × 10, ohne Rutschen brauchte der Roboter ohne Tipp im Median 417,5 Episoden bis zur Zielgüte, mit „Minus der Abstand“ 1 075 (bei 15 von 100 Läufen nicht fertig innerhalb von 20 000 Episoden; mit drei Zufallsfolgen des Lerners das 2,6- bis 3,8-Fache, siehe unten), mit dem wahren Wert V\* als Tipp 11. Bei dichter Belohnung brauchte derselbe Tipp 3 statt 70. Ein Tipp **im Wertebereich der Aufgabe mit Gefälle** (zum Beispiel 5 − 0,25 · Abstand) braucht 3.
 
 ## Modell
 
 * **Welt:** Raster *n* × *n* (6 bis 10), jedes Feld außer Start und Ziel ist mit Wahrscheinlichkeit 22 % ein Regal (Start unten links, Ziel oben rechts); es wird neu gezogen, bis das Ziel erreichbar ist, der tatsächliche Regalanteil weicht deshalb etwas von 22 % ab. Ein Stoß gegen Regal oder Rand lässt den Roboter stehen. Rutschen *p* = 0; 0,1; 0,2: mit dieser Wahrscheinlichkeit läuft der Roboter quer zur gewählten Richtung (je zur Hälfte links und rechts).
 * **Belohnung:** spärlich (nur das Ziel +10) oder dicht (−1 je Schritt, Ziel +10). Abzinsung γ = 0,99.
-* **Lerner:** Q-Learning mit Tabelle, α = 0,5, ε = 0,1 (ε-gierig), Gleichstände (Abstand der Werte unter 1e-9) brechen eine feste Zufallsreihenfolge.
+* **Lerner:** Q-Learning mit Tabelle, α = 0,5, ε = 0,1 (ε-gierig), Gleichstände (Abstand der Werte unter 1e-9): im Training entscheidet bei jedem Schritt ein neu gezogener Zufall (eigener Strom), in der Auswertung der gierigen Politik eine feste Zufallsrangfolge je Lauf.
 * **Tipps:** 12 Formen plus „Kein Tipp“ (Tabelle unten; für die dichte Belohnung zusätzlich „Minus der Abstand plus 9“), alle im Ziel 0. „Minus der Abstand“ ist −Manhattan-Abstand zum Ziel; „Nähe“ ist größter Abstand minus Abstand; „Die Lösung“ ist V\* der Aufgabe; „Wert im leeren Raster“ ist der Wert, den die Aufgabe ohne Regale und ohne Rutschen hätte (aus dem Abstand gerechnet, bei *p* > 0 also nicht der Wert eines leeren Rasters mit Rutschen).
 * **Messlatte „fertig“:** Die gierige Politik der Tabelle erreicht, exakt ausgewertet (lineares Gleichungssystem), mindestens 95 % von V\*(Start) der Messbelohnung (nur das Ziel +10, ohne Tipp). Das gilt auch für den Lerner mit dichter Belohnung: gemessen wird immer an der spärlichen.
 
@@ -52,7 +52,7 @@ Alle Zahlen: Median der Episoden bis fertig, in Klammern die Läufe ohne Erfolg 
 | Doppelte Lösung | 635 (0) | 670 (0) | 690 (0) |
 
 * **„Minus der Abstand“ bremst bei spärlicher Belohnung** in allen drei Rutsch-Raten: 2,6-, 17,6- und 7,3-mal so viele Episoden wie ohne Tipp, und bei *p* = 0,1 und 0,2 erreicht ein Viertel der Läufe die Obergrenze nicht (26 und 25 von 100; bei *p* = 0: 15). Die Mediane sind bei 25 bis 26 Abbrüchen noch exakt (unter der Hälfte), aber der Median schwankt stark: eine zweite Messung mit anderen Würfen (Abschnitt „Dosis“) gab 1 737,5 statt 1 075. Mit drei verschiedenen Zufallsfolgen des Lerners auf denselben 20 Labyrinthen (`sha_streuung.json`) liegt der Faktor bei *p* = 0 zwischen dem 2,6- und dem 3,8-Fachen, bei *p* = 0,1 zwischen dem 8,9- und dem 17,6-Fachen, bei *p* = 0,2 zwischen dem 7,3- und dem 10,0-Fachen (jedes Mal 11 bis 34 Abbrüche mit Tipp, keiner ohne). Gesichert ist die Größenordnung und die Richtung, nicht die einzelne Zahl.
-* **Die Form zählt auch:** „Minus der Weg“ liegt (wie „Minus der Abstand“) auf allen Feldern unter dem Wert des Stehenbleibens und bremst doch kaum: das 1,1- bis 1,3-Fache bei *p* = 0, das 1,2- bis 3,1-Fache bei *p* = 0,1 und das 0,5- bis 0,7-Fache bei *p* = 0,2 (drei Zufallsfolgen, 3 bis 14 Abbrüche). Der Weg um die Regale herum kennt die Sackgassen, das Luftmaß nicht. Der Tipp unter dem Wert des Stehenbleibens ist also eine Bedingung für das Bremsen, nicht schon der ganze Grund.
+* **Die Form zählt auch:** „Minus der Weg“ liegt (wie „Minus der Abstand“) auf allen Feldern unter dem Wert des Stehenbleibens und bremst doch deutlich weniger: das 1,1- bis 1,3-Fache bei *p* = 0, das 1,2- bis 3,1-Fache bei *p* = 0,1 und das 0,5- bis 0,7-Fache bei *p* = 0,2 (drei Zufallsfolgen, 3 bis 14 Abbrüche). Bei jeder Rutsch-Rate liegt die ganze Spanne unter der von „Minus der Abstand“; bei *p* = 0,1 reicht sie aber in einer Zufallsfolge bis zum 3,1-Fachen und damit über die Schwelle „bremst“ (das 2,2-Fache). Der Weg um die Regale herum kennt die Sackgassen, das Luftmaß nicht. Der Tipp unter dem Wert des Stehenbleibens ist also eine Bedingung für das Bremsen, nicht schon der ganze Grund.
 * **Bei dichter Belohnung hilft derselbe Tipp** (Raster 10 × 10):
 
 | Tipp | p = 0 | p = 0,1 | p = 0,2 |
@@ -78,6 +78,7 @@ Spalten: Höhe c = −10, 0, 5, 10, 15, 20, 30. *p* = 0 (die Karten für *p* = 0
 | k = 2,00 | 1 650 (30) | 787,5 (21) | 357,5 (6) | 115 (3) | 33 (1) | 120 (0) | 490 (0) |
 
 * Die Zelle k = 0, c = 0 (Tipp überall 0) ist „kein Tipp“. Bei k = 0,25 bis 0,5 und c = 5 bis 10 braucht der Roboter 2 bis 6 Episoden. Mit k = 1 (die Form von „Minus der Abstand“) braucht c = 0 im Median 635 Episoden (17 Läufe nicht fertig), c = 10 nur 6.
+* Die Karte ist eine eigene Messung: dieselben 20 Labyrinthe wie die Tabelle 8 × 8 unten, aber eine andere Zufallsfolge des Lerners und Obergrenze 3 000 statt 20 000. Deshalb weichen ihre Zellen von dieser Tabelle ab: k = 0, c = 0 gibt 167,5 statt 155 (ohne Tipp), k = 1, c = 0 gibt 635 (17) statt 795 (2) für „Minus der Abstand“; als nicht fertig zählt hier schon, wer 3 000 Episoden erreicht.
 * **Der Weg bleibt derselbe:** Für jede Zelle der Karte (geprüft für zwei Labyrinthe und *p* = 0 und 0,2) ist die beste Richtung auf jedem Feld mit und ohne Tipp dieselbe (exakt gerechnet; die App zeigt es für jede Wahl).
 
 ### Warum bremst ein Minus? Der Stoß-Zusatz
@@ -114,7 +115,7 @@ Beim Stoß gegen ein Regal bleibt der Roboter stehen, der Zusatz ist dann F = (�
 | 30 | 12 bis 29 | 215 (0) |
 | 60 | 42 bis 59 | 405 (0) |
 
-  Liegt der ganze Tipp unter −100, bremst er stark (1 000 mit 12 und über 20 000 mit 54 Abbrüchen gegen 69 ohne Tipp). Von c = −50 bis c = 9 hilft er (3 bis 6). Bei c = 30 und 60, also über dem größten Wert eines Feldes (9), bremst er wieder (215 und 405).
+  Liegt der ganze Tipp unter −100, bremst er stark (1 000 mit 12 und über 20 000 mit 54 Abbrüchen gegen 69 ohne Tipp). Von c = −50 bis c = 9 hilft er (3 bis 6). Bei c = 30 und 60, also über dem größten Wert eines Feldes (9), bremst er wieder (215 und 405). Die Zeile „ohne Tipp“ (69) ist eine eigene Messung mit einer anderen Zufallsfolge des Lerners als die Tabelle oben (70).
 
 ### Die Abbrüche sind lange Schwänze, kein „nie“
 
@@ -122,18 +123,19 @@ Beim Tipp „Minus der Abstand“ (spärlich, *p* = 0, Raster 10 × 10) erreicht
 
 ### Andere Raster: 8 × 8 und 6 × 6
 
-Ohne Tipp 155; „Minus der Abstand“ 795 (2 Abbrüche; 5,1-fach); „Minus der Weg“ 365 (1; 2,4-fach); „Nähe“ 38; „Die Lösung“ 11. Bei dichter Belohnung 43 ohne Tipp, 2 mit „Minus der Abstand“. Mit drei Zufallsfolgen des Lerners liegt der Faktor von „Minus der Abstand“ (spärlich) bei *p* = 0 zwischen dem 2,8- und dem 5,3-Fachen, bei *p* = 0,1 zwischen dem 3,2- und dem 5,7-Fachen und bei *p* = 0,2 zwischen dem 1,5- und dem 1,8-Fachen: dort erreicht er die Schwelle „bremst“ (das 2,2-Fache) nicht. „Gerade noch optimistisch“ und „Doppelte Lösung“ kosten bei 8 × 8 das 2,5- bis 3,5-Fache (alle *p*). Die Richtung der Befunde ist dieselbe wie bei 10 × 10 („Minus der Abstand“ langsamer, Gefälle im Wertebereich schneller), ob „bremst“ erreicht wird und wie stark, hängt von Raster und Rutschen ab. Bei 6 × 6 (ebenfalls drei Zufallsfolgen) liegt der Faktor von „Minus der Abstand“ bei *p* = 0 zwischen dem 1,7- und dem 5,4-Fachen, bei *p* = 0,1 zwischen dem 1,3- und dem 1,6-Fachen und bei *p* = 0,2 zwischen dem 1,0- und dem 1,3-Fachen: Die Schwelle „bremst“ (das 2,2-Fache) wird dort nicht verlässlich erreicht. „Gerade noch optimistisch“ und „Doppelte Lösung“ kosten bei 6 × 6 dagegen das 4,0- bis 9,2-Fache. Die Größe der Effekte ist nicht übertragbar.
+Ohne Tipp 155; „Minus der Abstand“ 795 (2 Abbrüche; 5,1-fach); „Minus der Weg“ 365 (1; 2,4-fach); „Nähe“ 38; „Die Lösung“ 11. Bei dichter Belohnung 43 ohne Tipp, 2 mit „Minus der Abstand“. Mit drei Zufallsfolgen des Lerners liegt der Faktor von „Minus der Abstand“ (spärlich) bei *p* = 0 zwischen dem 2,8- und dem 5,3-Fachen, bei *p* = 0,1 zwischen dem 3,2- und dem 5,7-Fachen und bei *p* = 0,2 zwischen dem 1,5- und dem 1,8-Fachen: dort erreicht er die Schwelle „bremst“ (das 2,2-Fache) nicht. „Gerade noch optimistisch“ und „Doppelte Lösung“ kosten bei 8 × 8 das 2,5- bis 3,5-Fache (alle *p*). Die Richtung der Befunde ist dieselbe wie bei 10 × 10 („Minus der Abstand“ langsamer, Gefälle im Wertebereich schneller), ob „bremst“ erreicht wird und wie stark, hängt von Raster und Rutschen ab. Bei 6 × 6 (ebenfalls drei Zufallsfolgen) liegt der Faktor von „Minus der Abstand“ bei *p* = 0 zwischen dem 1,7- und dem 5,4-Fachen, bei *p* = 0,1 zwischen dem 1,3- und dem 1,6-Fachen und bei *p* = 0,2 zwischen dem 1,0- und dem 1,3-Fachen: Die Schwelle „bremst“ (das 2,2-Fache) wird dort nicht verlässlich erreicht, und bei *p* = 0,2 ist nicht einmal die Richtung gesichert. „Gerade noch optimistisch“ und „Doppelte Lösung“ kosten bei 6 × 6 dagegen das 4,0- bis 9,2-Fache. Die Größe der Effekte ist nicht übertragbar.
 
 ## Zahl → Test
 
 | Aussage | Zahl | Test |
 |---|---|---|
-| Tipp = Anfangswert (Tabellen unterscheiden sich nur um Φ) | größte Abweichung ≤ 1e-9, 0 auseinandergelaufen, 6 Labyrinthe × 3 Rutsch-Raten × 5 Tipps, 100 Episoden | `test_algorithm.py::test_gleichschritt_tipp_in_der_belohnung_gleich_anfangswert`, `test_eigenschaften.py::test_gleichschritt_auch_bei_dichter_belohnung` |
+| Tipp = Anfangswert (Tabellen unterscheiden sich nur um Φ), spärliche Belohnung | größte Abweichung ≤ 1e-9, 0 auseinandergelaufen; 6 Labyrinthe 6 × 6 (Zufalls-Seeds 9600 bis 9605) × 3 Rutsch-Raten × 5 Tipps, 100 Episoden | `test_algorithm.py::test_gleichschritt_tipp_in_der_belohnung_gleich_anfangswert` |
+| Tipp = Anfangswert, dichte Belohnung | größte Abweichung ≤ 1e-9, 0 auseinandergelaufen; dieselben 6 Labyrinthe × 3 Rutsch-Raten × 3 Tipps („Minus der Abstand“, „Minus der Abstand plus 9“, V\*), 60 Episoden | `test_eigenschaften.py::test_gleichschritt_auch_bei_dichter_belohnung` |
 | Voraussetzung Φ(Ziel) = 0 | Abweichung mindestens 0,9 · α · γ · g | `test_algorithm.py::test_gegenprobe_tipp_im_ziel_nicht_null_bricht_die_gleichung` |
 | Sackgasse von Hand | 0,02; 1,02; −0,97; −2,49; 7,96; Schwelle c = 2 | `test_algorithm.py` (`test_sackgasse_*`), `test_oracle_sackgasse.py` (alle 4 096 Aktionsfolgen) |
 | Weg bleibt derselbe | Q mit Tipp = Q ohne Tipp − Φ | `test_eigenschaften.py::test_der_tipp_aendert_die_beste_politik_nicht` |
 | Tabelle der Tipps (alle Mediane und Abbrüche) | Tabellen oben | `test_claims.py::test_readme_tabellen_stimmen_mit_den_messdaten` |
-| Stichproben der Läufe einzeln nachgerechnet | Läufe 0 bis 3 von 5 Zeilen | `test_claims.py::test_stichprobe_laeufe_einzeln_nachgerechnet` |
+| Stichproben der Läufe einzeln nachgerechnet | Läufe 0 bis 3 und 41 von 5 Zeilen | `test_claims.py::test_stichprobe_laeufe_einzeln_nachgerechnet` |
 | „bremst“ bei spärlicher, „hilft“ bei dichter Belohnung, 2,6-, 17,6-, 7,3-fach; 2,7 bis 23 | Faktoren | `test_claims.py::test_minus_abstand_bremst_spaerlich_und_hilft_dicht` |
 | Wertebereich mit Gefälle hilft ohne V\* | 3 bis 44 gegen 387,5 bis 417,5; bis 3,6-mal V\* | `test_claims.py::test_gefaelle_im_wertebereich_hilft_auch_ohne_v_stern` |
 | Streuung über drei Zufallsfolgen (10 × 10): Abstand 2,6–3,8 / 8,9–17,6 / 7,3–10,0, Weg 1,1–1,3 / 1,2–3,1 / 0,5–0,7; 11 bis 34 und 3 bis 14 Abbrüche | Spannen | `test_claims.py::test_spannen_der_faktoren_bei_drei_zufallsfolgen_10x10` |
@@ -152,7 +154,7 @@ Ohne Tipp 155; „Minus der Abstand“ 795 (2 Abbrüche; 5,1-fach); „Minus der
 ## Grenzen
 
 * Q-Learning mit Tabelle, α = 0,5, ε = 0,1, γ = 0,99. Sarsa, Netze und andere Lernraten sind nicht gemessen; die Äquivalenz ist (Wiewiora 2003) für Q-Learning mit Tabelle bewiesen.
-* Ein einziger Labyrinthtyp (Regale mit 22 % je Feld, Start unten links, Ziel oben rechts), 20 Labyrinthe je Zeile; Raster 10 × 10 (alle *p*), 8 × 8 (alle *p*, nur „Minus der Abstand“, „Minus der Weg“ bei *p* = 0, einige weitere Tipps) und Karte; 6 × 6 für „Minus der Abstand“ und drei Zu-hoch-Tipps mit drei Zufallsfolgen. Die dichte Belohnung ist nur für drei Tipps und je *p* vorgerechnet. Die Faktoren hängen an der Zufallsfolge des Lerners (siehe die Spannen oben); die Aussagen „bremst“ und „hilft“ gelten für den Faktor des Medians, bei vielen Abbrüchen verdeckt er einen langen Schwanz (die App sagt das).
+* Ein einziger Labyrinthtyp (Regale mit 22 % je Feld, Start unten links, Ziel oben rechts), 20 Labyrinthe je Zeile; Raster 10 × 10 (alle *p*), 8 × 8 (*p* = 0: alle Tipps; *p* = 0,1 und 0,2 nur „Minus der Abstand“, „Flaches Gefälle“, „Konstant 10“, „Gerade noch optimistisch“ und „Doppelte Lösung“, mit drei Zufallsfolgen) und Karte; 6 × 6 für dieselben fünf Tipps mit drei Zufallsfolgen. Die dichte Belohnung ist nur für drei Tipps und je *p* vorgerechnet. Die Faktoren hängen an der Zufallsfolge des Lerners (siehe die Spannen oben); die Aussagen „bremst“ und „hilft“ gelten für den Faktor des Medians, bei vielen Abbrüchen verdeckt er einen langen Schwanz (die App sagt das).
 * Gemessen ist nur die Messlatte „Ziel erreichen“ (95 % von V\*(Start)). Andere Maße (Summe der Belohnung während des Lernens) sind nicht gemessen.
 * **Nicht gebaut:** zeitabhängige Potenziale (Devlin und Kudenko 2012), die kein Anfangswert mehr sind, und von der Aktion abhängige Potenziale (Wiewiora, Cottrell und Elkan 2003), bei denen die Invarianz nicht von selbst gilt.
 * Die Deutungen („der Stoß wird bezahlt“) sind Hypothesen, gestützt durch die Handrechnung, die Sackgasse und die Dosis-Messung; nicht für jeden einzelnen Abbruch belegt.
@@ -167,6 +169,6 @@ Gelesen und dem Satz nach zitiert: Ng, Harada und Russell (1999), „Policy inva
 * `sha_potenziale.py` – Tipps, Gleichschritt, Messung; `sha_kurve.py` – Lernkurve eines Laufs; `sha_evaluation.py` – Auswertung und Verdikte; `sha_visualization.py` – Diagramme
 * `sha_rng.py`, `sha_welt.py`, `sha_loeser.py`, `sha_lerner.py` – Kern; `sha_constants.py`, `sha_presets.py`, `sha_layout.py` – Konstanten, Schnellstart und Adresszeile, Layout
 * `tools/sha_tabellen.py` – rechnet `sha_tabelle.json` (Messdaten)
-* `tests/` – 289 Tests (Handrechnung, Orakel, Eigenschaften, Randfälle, Oberfläche, Verdikte, Zahlen der README)
+* `tests/` – 293 Tests (Handrechnung, Orakel, Eigenschaften, Randfälle, Oberfläche, Verdikte, Zahlen der README)
 
 Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). Mehr zu den Demos: [Interaktive Demos](https://sebastianhanisch.net/demos.html).

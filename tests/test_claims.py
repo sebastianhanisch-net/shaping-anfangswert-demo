@@ -234,6 +234,36 @@ def test_spannen_der_faktoren_bei_drei_zufallsfolgen_10x10():
     assert "das 1,1- bis 1,3-Fache bei *p* = 0, das 1,2- bis 3,1-Fache bei *p* = 0,1 und das 0,5- bis 0,7-Fache bei *p* = 0,2" in README
 
 
+def test_minus_der_weg_bremst_weniger_als_minus_der_abstand_aber_nicht_kaum():
+    # README und App: „bremst doch deutlich weniger“; die ganze Spanne liegt je p unter der von „Minus der Abstand“, bei p = 0,1 reicht sie aber über die Schwelle „bremst“.
+    schwelle = E.FAKTOR_LANGSAMER * (1 + E.BAND)
+    for p in C.P_WERTE:
+        assert max(E.spanne(10, p, "spaerlich", "weg")[:2]) < min(E.spanne(10, p, "spaerlich", "manhattan")[:2]), p
+    assert max(E.spanne(10, 0.1, "spaerlich", "weg")[:2]) > schwelle and E.zahl(schwelle, 1) == "2,2"
+    assert "bremst doch kaum" not in README and "bremst doch kaum" not in APP
+    assert "bis zum 3,1-Fachen und damit über die Schwelle „bremst“ (das 2,2-Fache)" in README and "bis zum 3,1-Fachen" in APP
+
+
+def test_raster_6_bei_p_0_2_ist_die_richtung_nicht_gesichert():
+    faktoren = [f for _, f, _, _ in E.folgen_faktoren(6, 0.2, "spaerlich", "manhattan")]
+    assert min(faktoren) < 1.0 < max(faktoren), faktoren
+    assert "bei *p* = 0,2 ist nicht einmal die Richtung gesichert" in README and "außer bei 6 × 6 mit Rutschen 0,2" in APP
+
+
+def test_karte_ist_eine_eigene_messung_und_weicht_von_der_tabelle_8x8_ab():
+    karte = E.tabellen()["karte|N8|p0.0"]
+    km = lambda k: E.statistik(karte[f"k={k}|c=0.0"])        # noqa: E731
+    assert (km(0.0)["median"], km(1.0)["median"], km(1.0)["abbrueche"]) == (167.5, 635.0, 17)
+    assert (_med(8, 0.0, "spaerlich", "ohne"), _med(8, 0.0, "spaerlich", "manhattan"), _abb(8, 0.0, "spaerlich", "manhattan")) == (155.0, 795.0, 2)
+    assert max(karte["k=1.0|c=0.0"]["eps"]) == C.OBERGRENZE_KARTE == 3000
+    assert "167,5 statt 155 (ohne Tipp), k = 1, c = 0 gibt 635 (17) statt 795 (2)" in README
+
+
+def test_dichte_zeile_ohne_tipp_zwei_messungen():
+    assert E.statistik(E.tabellen()["dicht|N10|p0.0"]["ohne"])["median"] == 69.0 and _med(10, 0.0, "dicht", "ohne") == 70.0
+    assert "Die Zeile „ohne Tipp“ (69) ist eine eigene Messung" in README
+
+
 def test_minus_der_weg_und_minus_der_abstand_liegen_beide_unter_dem_stehenbleiben_aber_bremsen_verschieden():
     for t in ("manhattan", "weg"):
         anteile = [X.anteil_unter_stehenbleiben(x, X.tipp_phi(t, x), X.SPAERLICH) for x in X.welten20(10, 0.0)]

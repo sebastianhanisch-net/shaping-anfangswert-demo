@@ -77,9 +77,9 @@ with st.container(key="kopf"):
 st.markdown(
     """
 Ein Lagerroboter lernt im Labyrinth den Weg zum Ziel. Man kann ihm einen **Tipp** geben: auf jedem Feld eine Zahl, die sagt, wie gut das Feld ist, zum Beispiel „je näher am Ziel, desto besser“.
-Ein solcher Tipp ändert nie, welcher Weg am Ende der beste ist. Aber er ändert, **wie schnell der Roboter ihn findet**, denn er ist nichts anderes als die Zahlen, mit denen die Tabelle des Roboters beginnt.
-Die Frage dieser Demo: **Hilft ein Tipp dem Roboter beim Lernen?** Das Ergebnis ist überraschend: Der Tipp, den fast jeder zuerst wählt (Minus der Abstand zum Ziel), macht das Lernen bei spärlicher Belohnung
-**langsamer** und bei dichter Belohnung **schneller**.
+Ein solcher Tipp ändert nie, welcher Weg am Ende der beste ist, sofern er im Ziel 0 ist und als Zusatzbelohnung der Form γΦ(s′) − Φ(s) eingebaut wird (Abschnitt 1 und Fachteil). Aber er ändert, **wie schnell der Roboter ihn findet**, denn er ist nichts anderes als die Zahlen, mit denen die Tabelle des Roboters beginnt.
+Die Frage dieser Demo: **Hilft ein Tipp dem Roboter beim Lernen?** Das Ergebnis ist überraschend: Der Tipp, den fast jeder zuerst wählt (Minus der Abstand zum Ziel), macht das Lernen im Raster 10 × 10 bei spärlicher Belohnung
+**langsamer** und bei dichter Belohnung **schneller** (in kleineren Rastern bremst er nicht bei jeder Rutsch-Rate so deutlich, siehe „Wo die Annahmen enden“).
 
 Weiter unten: **1️⃣ der Tipp ist nur ein Anfangswert**, **2️⃣ welcher Tipp hilft**, **3️⃣ Höhe und Gefälle**, **4️⃣ warum ein Minus bremst**, ein **🧮 Beispiel von Hand**, **🚧 Wo die Annahmen enden**,
 ein **🔬 Fachteil** mit den vorgerechneten Tabellen und **📐 Mathematische Formulierung**.
@@ -235,7 +235,7 @@ st.markdown(f"**Ein Lauf live** (Zufalls-Seed {int(seed)}, Raster {C.KARTE_N} ×
 pg = E.politik_gleich(wk, X.SPAERLICH, phik)
 if pg["gleich"]:
     st.success(f"**Der Weg bleibt derselbe.** Mit und ohne diesen Tipp ist dieselbe Richtung auf jedem Feld die beste (exakt gerechnet, größter Unterschied {E.zahl_kurz(pg['abweichung'])}); "
-               f"der Verlust unter der wahren Belohnung ist {E.zahl(pg['verlust'], 4)}. **Die Höhe ändert nichts am Richtigen und alles an der Lernzeit.**")
+               f"der Verlust unter der wahren Belohnung ist {E.zahl(pg['verlust'], 4)}. **Die Höhe ändert nichts am Richtigen, aber viel an der Lernzeit (siehe die Karte).**")
 else:
     st.warning(f"Mit diesem Tipp ändert sich die beste Richtung (Unterschied {E.zahl_kurz(pg['abweichung'])}, Verlust {E.zahl(pg['verlust'], 4)}). Das dürfte nicht passieren, wenn der Tipp im Ziel 0 ist.")
 
@@ -296,7 +296,7 @@ st.markdown(
 | **Der Tipp ist im Ziel 0** | Sonst sind Shaping und Anfangswert nicht mehr dasselbe: die Tabellen weichen schon beim ersten Zielschritt voneinander ab. | Stück 3 der Reihe: der Weg bleibt gleich |
 | **Der Tipp hängt nur vom Feld ab** | Ein Tipp, der von der Zeit abhängt, ist kein Anfangswert mehr (Devlin und Kudenko 2012); bei einem Tipp, der von der Richtung abhängt, gilt die Invarianz nicht von selbst (Wiewiora, Cottrell und Elkan 2003). Beides ist hier nicht gebaut. | – |
 | **Q-Lernen mit Tabelle, α = {C.ALPHA}, ε = {C.EPS}, γ = {C.GAMMA}** | Die Gleichung gilt für Q-Lernen mit Tabelle (Wiewiora 2003). Sarsa, Netze und andere Lernraten sind nicht gemessen. | – |
-| **Raster {C.TABELLE_N} × {C.TABELLE_N} (Karte {C.KARTE_N} × {C.KARTE_N}), Regale mit 22 % Wahrscheinlichkeit je Feld, Rutschen quer zur Richtung bis 0,2** | Die Zahlen gelten für diese Labyrinthe (20 je Tabelle) und eine Zufallsfolge des Lerners; mit anderen Folgen ändern sich die Faktoren. Die Richtung (Minus der Abstand langsamer, Gefälle im Wertebereich schneller) ist von 6 × 6 bis 10 × 10 gemessen, die Größe nicht übertragbar: bei 6 × 6 erreicht „bremst“ teils nicht die Schwelle. | – |
+| **Raster {C.TABELLE_N} × {C.TABELLE_N} (Karte {C.KARTE_N} × {C.KARTE_N}), Regale mit 22 % Wahrscheinlichkeit je Feld, Rutschen quer zur Richtung bis 0,2** | Die Zahlen gelten für diese Labyrinthe (20 je Tabelle) und eine Zufallsfolge des Lerners; mit anderen Folgen ändern sich die Faktoren. Gemessen von 6 × 6 bis 10 × 10: Gefälle im Wertebereich schneller, Minus der Abstand langsamer, außer bei 6 × 6 mit Rutschen 0,2 (dort ist die Richtung nicht gesichert). Die Größe ist nicht übertragbar: bei 8 × 8 und 6 × 6 erreicht „bremst“ teils nicht die Schwelle. | – |
 | **Spärliche Belohnung: nur das Ziel; dicht: −1 je Schritt** | Gemessen ist nur die Messlatte „Ziel erreichen“. Andere Belohnungen (Strafen, Boni) sind nicht gemessen. | Stücke 5 bis 7 der Reihe |
 
 **Weiter in der Reihe:** [Value Iteration](https://sebastianhanisch-value-iteration-demo.streamlit.app/) und [Q-Learning](https://sebastianhanisch-q-learning-demo.streamlit.app/) erklären die Verfahren, die hier laufen.
@@ -311,7 +311,7 @@ zu jedem Zeitpunkt Tabellen, die sich in jedem Eintrag genau um Φ(s) unterschei
 **Beweisidee in drei Zeilen:** Setzt man Q_A = Q_B − Φ in die Aktualisierung von A ein, hebt sich der Zusatz γΦ(s′) − Φ(s) gegen die Verschiebung der Tabelle genau auf. Im Ziel (kein Nachfolgewert) bleibt ein Rest γ·Φ(Ziel), deshalb **Φ(Ziel) = 0**.
 **Wert des Stehenbleibens:** Läuft der Roboter gegen ein Regal, bleibt er auf dem Feld; der Zusatz ist dann (γ − 1)·Φ(s). Wiederholte Stöße führen den Wert des Stoßes zu r/(1 − γ), r = Belohnung je Schritt (spärlich 0, dicht −100).
 Liegt der Tipp **darunter**, steigt der Wert des Stoßes schon beim ersten Stoß über den der unprobierten Richtungen, und der gierige Roboter kann dabei bleiben (Einsperrung), bis Zufall oder ein Wert vom Ziel her ihn befreit.
-Das ist eine **Deutung** und eine **Bedingung**, kein Beweis für jeden Abbruch: „Minus der Weg“ liegt auf denselben Feldern darunter wie „Minus der Abstand“ und bremst doch kaum (siehe die Tabelle unten und Abschnitt 2); die Form des Tipps zählt auch.
+Das ist eine **Deutung** und eine **Bedingung**, kein Beweis für jeden Abbruch: „Minus der Weg“ liegt auf denselben Feldern darunter wie „Minus der Abstand“ und bremst doch deutlich weniger (mit drei Zufallsfolgen bei jeder Rutsch-Rate unter der Spanne von „Minus der Abstand“, bei Rutschen 0,1 aber in einer Folge bis zum 3,1-Fachen; siehe die Tabelle unten und Abschnitt 2); die Form des Tipps zählt auch.
         """
     )
     st.markdown(f"**Alle vorgerechneten Zeilen dieser Einstellung** (Raster {C.TABELLE_N} × {C.TABELLE_N}, Rutschen {E.zahl(p, 1)}, {C.BELOHNUNG_NAMEN[bel_name]}, 100 Läufe, Obergrenze {E.zahl(C.OBERGRENZE_TABELLE)}):")
