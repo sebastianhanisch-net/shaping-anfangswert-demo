@@ -309,8 +309,8 @@ with st.expander("🔬 Fachteil: Messungen, Abbrüche und Voraussetzungen"):
 **Aussage (Wiewiora 2003):** Ein Q-Lerner mit Zusatzbelohnung F = γΦ(s′) − Φ(s) und Anfangswerten 0 und ein Q-Lerner ohne Zusatz mit Anfangswerten Q₀(s, a) = Φ(s) haben bei **derselben Erfahrungsfolge**
 zu jedem Zeitpunkt Tabellen, die sich in jedem Eintrag genau um Φ(s) unterscheiden, und damit dieselben Entscheidungen (gierig, ε-gierig, Boltzmann). Bewiesen ist das für Q-Lernen mit Tabelle und gleicher Lernrate.
 **Beweisidee in drei Zeilen:** Setzt man Q_A = Q_B − Φ in die Aktualisierung von A ein, hebt sich der Zusatz γΦ(s′) − Φ(s) gegen die Verschiebung der Tabelle genau auf. Im Ziel (kein Nachfolgewert) bleibt ein Rest γ·Φ(Ziel), deshalb **Φ(Ziel) = 0**.
-**Wert des Stehenbleibens:** Läuft der Roboter gegen ein Regal, bleibt er auf dem Feld; der Zusatz ist dann (γ − 1)·Φ(s). Wiederholte Stöße führen den Wert des Stoßes zu r/(1 − γ), r = Belohnung je Schritt (spärlich 0, dicht −100).
-Liegt der Tipp **darunter**, steigt der Wert des Stoßes schon beim ersten Stoß über den der unprobierten Richtungen, und der gierige Roboter kann dabei bleiben (Einsperrung), bis Zufall oder ein Wert vom Ziel her ihn befreit.
+**Wert des Stehenbleibens:** Er ist r/(1 − γ), r = Belohnung je Schritt (spärlich 0, dicht −100). Läuft der Roboter gegen ein Regal, bleibt er auf dem Feld; der Zusatz ist dann (γ − 1)·Φ(s).
+Liegt der Tipp **unter diesem Wert**, steigt der Wert des Stoßes schon beim ersten Stoß über den der unprobierten Richtungen, wiederholte Stöße führen ihn gegen r/(1 − γ), und der gierige Roboter kann dabei bleiben (Einsperrung), bis Zufall oder ein Wert vom Ziel her ihn befreit.
 Das ist eine **Deutung** und eine **Bedingung**, kein Beweis für jeden Abbruch: „Minus der Weg“ liegt auf denselben Feldern darunter wie „Minus der Abstand“ und bremst doch deutlich weniger (mit drei Zufallsfolgen bei jeder Rutsch-Rate unter der Spanne von „Minus der Abstand“, bei Rutschen 0,1 aber in einer Folge bis zum 3,1-Fachen; siehe die Tabelle unten und Abschnitt 2); die Form des Tipps zählt auch.
         """
     )
@@ -383,7 +383,8 @@ Einsetzen in die Aktualisierung von $A$: $Q_B - \Phi(s) + \alpha\big[r + \gamma\
 
 **Stoß.** Bei $s' = s$ ist $F = (\gamma - 1)\Phi(s)$. Der Wert des Stoßes (Roboter $B$, vorher alle Werte des Feldes gleich $\Phi(s)$) ist nach dem ersten Stoß
 $$Q_B = \Phi(s) + \alpha(1-\gamma)\Big(\tfrac{r_{\text{Schritt}}}{1-\gamma} - \Phi(s)\Big),$$
-also größer als $\Phi(s)$ genau dann, wenn $\Phi(s) < r_{\text{Schritt}}/(1-\gamma)$ (dem **Wert des Stehenbleibens**). Wiederholte Stöße führen $Q_B$ gegen $r_{\text{Schritt}}/(1-\gamma)$.
+also größer als $\Phi(s)$ genau dann, wenn $\Phi(s) < r_{\text{Schritt}}/(1-\gamma)$ (dem **Wert des Stehenbleibens**). Liegt $\Phi(s)$ darunter, ist die gestoßene Richtung damit die beste, und wiederholte Stöße führen $Q_B$ gegen $r_{\text{Schritt}}/(1-\gamma)$.
+Liegt $\Phi(s)$ darüber, sinkt der Eintrag unter die unprobierten Richtungen; solange diese bei $\Phi(s)$ bleiben, nähert er sich bei wiederholten Stößen $r_{\text{Schritt}} + \gamma\,\Phi(s)$.
         """
     )
 

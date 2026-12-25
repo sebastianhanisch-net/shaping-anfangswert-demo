@@ -73,6 +73,13 @@ def test_sackgasse_der_stoss_gewinnt_genau_unter_dem_wert_des_stehenbleibens():
         assert d == pytest.approx(A * (1 - G) * (0 - (c - 2)), abs=1e-12)     # α (1 − γ) (r/(1 − γ) − Φ) mit r = 0
 
 
+def test_wiederholte_stoesse_gehen_nur_unter_dem_stehenbleiben_gegen_den_stehenbleibenswert():
+    # c = 0: Tipp in der Sackgasse −2 (unter 0): der Wert des Stoßes klettert gegen 0, den Wert des Stehenbleibens.
+    assert E.sackgasse(0.0, 3000)["verlauf"][-1] == pytest.approx(0.0, abs=1e-5)
+    # c = 10: Tipp 8 (über 0): der Wert sinkt und nähert sich γ · 8 = 7,92, weil die unprobierten Richtungen bei 8 bleiben.
+    assert E.sackgasse(10.0, 60)["verlauf"][-1] == pytest.approx(G * 8, abs=1e-9)
+
+
 def test_wert_des_stehenbleibens():
     assert X.wert_stehenbleiben(X.SPAERLICH) == 0.0
     assert X.wert_stehenbleiben(X.DICHT) == pytest.approx(-100.0, rel=1e-12)

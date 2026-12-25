@@ -161,7 +161,7 @@ Ohne Tipp 155; „Minus der Abstand“ 795 (2 Abbrüche; 5,1-fach); „Minus der
 
 ## Quellen
 
-Gelesen und dem Satz nach zitiert: Ng, Harada und Russell (1999), „Policy invariance under reward transformations“: Satz 1 und Korollar 2, Zusatz F = γΦ(s′) − Φ(s) lässt die beste Politik unverändert; der Satz sagt nichts über die Lerngeschwindigkeit; die Lernversuche der Arbeit (Abschnitt 4, dichte Belohnung, Raster 10 × 10) berichten laut `QUELLEN-01` eine deutliche Beschleunigung durch Potenziale (hier nicht nachgerechnet). Wiewiora (2003), „Potential-Based Shaping and Q-Value Initialization are Equivalent“, JAIR 19: die Äquivalenz für Q-Learning mit Tabelle, mit dem Hinweis, dass die Wahl des Potenzials Sorgfalt braucht. Devlin und Kudenko (2012) und Wiewiora, Cottrell und Elkan (2003) nur für die Begriffe „zeitabhängig“ und „aktionsabhängig“. Alle Zahlen dieser Seite sind eigene Messungen mit den Funktionen der Demo.
+Gelesen und dem Satz nach zitiert: Ng, Harada und Russell (1999), „Policy invariance under reward transformations“: Satz 1 und Korollar 2, Zusatz F = γΦ(s′) − Φ(s) lässt die beste Politik unverändert; der Satz sagt nichts über die Lerngeschwindigkeit; die Lernversuche der Arbeit (Abschnitt 4; Raster 10 × 10, dichte Belohnung von −1 je Schritt, Sarsa, Mittel über 40 Läufe) berichten eine deutliche Beschleunigung durch Potenziale (hier nicht nachgerechnet). Wiewiora (2003), „Potential-Based Shaping and Q-Value Initialization are Equivalent“, JAIR 19: die Äquivalenz für Q-Learning mit Tabelle, mit dem Hinweis, dass die Wahl des Potenzials Sorgfalt braucht. Devlin und Kudenko (2012): bei zeitabhängigen Potenzialen bleibt die beste Politik erhalten, die Äquivalenz zum Anfangswert gilt dann nicht mehr. Wiewiora, Cottrell und Elkan (2003): bei Potenzialen, die auch von der Richtung abhängen, muss die Aktionswahl der Vorausschau-Variante den Tipp zum Tabellenwert addieren, damit die beste Politik zurückgewonnen wird. Alle Zahlen dieser Seite sind eigene Messungen mit den Funktionen der Demo.
 
 ## Dateien
 
@@ -169,6 +169,6 @@ Gelesen und dem Satz nach zitiert: Ng, Harada und Russell (1999), „Policy inva
 * `sha_potenziale.py` – Tipps, Gleichschritt, Messung; `sha_kurve.py` – Lernkurve eines Laufs; `sha_evaluation.py` – Auswertung und Verdikte; `sha_visualization.py` – Diagramme
 * `sha_rng.py`, `sha_welt.py`, `sha_loeser.py`, `sha_lerner.py` – Kern; `sha_constants.py`, `sha_presets.py`, `sha_layout.py` – Konstanten, Schnellstart und Adresszeile, Layout
 * `tools/sha_tabellen.py` – rechnet `sha_tabelle.json` (Messdaten)
-* `tests/` – 293 Tests (Handrechnung, Orakel, Eigenschaften, Randfälle, Oberfläche, Verdikte, Zahlen der README)
+* `tests/` – 294 Tests (Handrechnung, Orakel, Eigenschaften, Randfälle, Oberfläche, Verdikte, Zahlen der README)
 
 Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). Mehr zu den Demos: [Interaktive Demos](https://sebastianhanisch.net/demos.html).
