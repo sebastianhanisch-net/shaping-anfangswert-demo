@@ -86,6 +86,19 @@ ein **🔬 Fachteil** mit den vorgerechneten Tabellen und **📐 Mathematische F
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/shaping-tipp-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter lernt in einem Labyrinth aus Regalen den Weg zum Ziel. Man kann ihm einen **Tipp** geben, eine Zahl je Feld, etwa „je näher am Ziel, desto besser“. Ist der Tipp im Ziel null, ändert er nicht, welcher Weg am Ende der beste ist. Er ist aber nichts anderes als die Zahlen, mit denen die **Tabelle** des Roboters beginnt, und die entscheiden, wie schnell er lernt.
+
+Liegen diese Zahlen unter dem, was Stehenbleiben einbringt, sieht jeder Stoß gegen ein Regal ein wenig besser aus als etwas Neues zu probieren, und der Roboter kann hängen bleiben. Die Demo vergleicht viele Tipps, Höhen und Gefälle und zeigt, wann ein Tipp bremst und wann er hilft.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/shaping-tipp-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("Wörter, die gleich vorkommen", expanded=True):
     st.markdown(
         """
@@ -362,6 +375,24 @@ Die Wahl der Tipps, die Messlatte, die Regel „Wert des Stehenbleibens“ und a
     )
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/shaping-tipp-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Labyrinth mit absorbierendem Ziel, einer Belohnung (spärlich oder dicht), Rutschen mit Wahrscheinlichkeit $p$ und ein Tipp $\Phi$ mit $\Phi(\text{Ziel}) = 0$. Der Lerner ist Q-Learning mit Tabelle. Gesucht ist, wie viele Episoden er bis zur Zielgüte braucht und wie das vom Anfangswert $\Phi$ abhängt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $s$, $s'$, $a$, $r$ | Feld, Folgefeld, gewählte Richtung, Belohnung des Schrittes |
+| $\Phi(s)$ | Tipp (Potenzial) des Feldes $s$; im Ziel 0 |
+| $F(s,s')$ | Zusatzbelohnung des Tipps beim Schritt von $s$ nach $s'$ |
+| $Q_A$, $Q_B$ | Tabelle des Roboters mit Zusatzbelohnung bzw. mit dem Tipp als Anfangswert |
+| $\alpha$, $\gamma$, $\varepsilon$ | Lernrate, Abzinsung, Anteil zufälliger Richtungswahl |
+| $r_{\text{Schritt}}$ | Belohnung je Schritt (spärlich 0, dicht −1); $r_{\text{Schritt}}/(1-\gamma)$ ist der Wert des Stehenbleibens |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/shaping-tipp-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** Gegeben ist ein Labyrinth als Markow-Entscheidungsproblem mit Zuständen $s$ (Felder), Aktionen $a$ (vier Richtungen), Übergängen $P$ (mit Rutschen), Belohnung $r(s,a,s')$, Abzinsung $\gamma$ und absorbierendem Ziel,
